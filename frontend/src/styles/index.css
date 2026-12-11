@@ -1,0 +1,18 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --wn-bg: #f5f4fa;
+  --wn-text: #171827;
+  --wn-accent: #6c63ff;
+  --wn-accent-soft: #a99bff;
+}
+
+body {
+  margin: 0;
+  background-color: var(--wn-bg);
+  color: var(--wn-text);
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}

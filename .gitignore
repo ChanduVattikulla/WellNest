@@ -11,7 +11,9 @@ dist/
 build/
 
 .pytest_cache/
+.ruff_cache/
 .coverage
 
 *.log
+*.tsbuildinfo
 .DS_Store
