@@ -4,9 +4,30 @@
 
 :root {
   --wn-bg: #f5f4fa;
+  --wn-surface: #ffffff;
+  --wn-surface-elevated: #eceaf7;
+  --wn-border: #e1dff0;
   --wn-text: #171827;
+  --wn-text-muted: #565872;
   --wn-accent: #6c63ff;
   --wn-accent-soft: #a99bff;
+  --wn-success: #2f7d5b;
+  --wn-warning: #a86c1f;
+  --wn-error: #b8424d;
+}
+
+.dark {
+  --wn-bg: #11121d;
+  --wn-surface: #171827;
+  --wn-surface-elevated: #202236;
+  --wn-border: #2c2f4a;
+  --wn-text: #f3f2fa;
+  --wn-text-muted: #a6a8c3;
+  --wn-accent: #7f77ff;
+  --wn-accent-soft: #a99bff;
+  --wn-success: #53a982;
+  --wn-warning: #d89b48;
+  --wn-error: #df6b76;
 }
 
 body {
@@ -14,5 +35,22 @@ body {
   background-color: var(--wn-bg);
   color: var(--wn-text);
   font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--wn-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

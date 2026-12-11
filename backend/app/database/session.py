@@ -5,21 +5,36 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
+from app.database.guard import validate_test_database_environment
 
 _engine: Engine | None = None
 _session_local: sessionmaker[Session] | None = None
+
+
+def normalize_postgres_url(url: str) -> str:
+    """Normalize postgres:// or postgresql:// URLs to use the psycopg v3 driver."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
+    return url
 
 
 def get_active_database_url() -> str:
     """Resolve the active DB URL; never falls back to DATABASE_URL when APP_ENV=test."""
     settings = get_settings()
     if settings.app_env == "test":
-        if not settings.test_database_url:
-            raise RuntimeError("TEST_DATABASE_URL must be set when APP_ENV=test.")
-        return settings.test_database_url
+        validated = validate_test_database_environment(
+            {
+                "APP_ENV": settings.app_env,
+                "TEST_DATABASE_URL": settings.test_database_url,
+                "DATABASE_URL": settings.database_url,
+            }
+        )
+        return normalize_postgres_url(validated)
     if not settings.database_url:
         raise RuntimeError("DATABASE_URL is not configured.")
-    return settings.database_url
+    return normalize_postgres_url(settings.database_url)
 
 
 def get_engine() -> Engine:

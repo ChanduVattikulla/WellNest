@@ -22,7 +22,8 @@ class Settings(BaseSettings):
     database_url: str = ""
     test_database_url: str = ""
 
-    frontend_origin: str = "http://localhost:5173"
+    frontend_origin: str = "http://127.0.0.1:5173"
+    static_dir: str = ""
 
 
 @lru_cache

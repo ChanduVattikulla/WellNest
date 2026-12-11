@@ -1,3 +1,5 @@
+import type { FeatureCatalogResponse } from "../types/features";
+
 export interface HealthStatus {
   status: string;
   database: string;
@@ -5,8 +7,8 @@ export interface HealthStatus {
   detail?: string;
 }
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "http://localhost:8000";
+export const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ?? "";
 
 export async function fetchHealthStatus(signal?: AbortSignal): Promise<HealthStatus> {
   const response = await fetch(`${API_BASE_URL}/health`, {
@@ -25,4 +27,17 @@ export async function fetchHealthStatus(signal?: AbortSignal): Promise<HealthSta
     };
   }
   return data;
+}
+
+export async function fetchFeatureCatalog(signal?: AbortSignal): Promise<FeatureCatalogResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/v1/features`, {
+    method: "GET",
+    credentials: "include",
+    signal,
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to load feature configuration (HTTP ${response.status}).`);
+  }
+  return (await response.json()) as FeatureCatalogResponse;
 }

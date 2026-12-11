@@ -14,7 +14,7 @@ WellNest is a personal mental wellness and habit-tracking platform built with **
 - `backend/` — FastAPI modular monolith, SQLAlchemy 2.x models, Alembic migrations, Pytest suite
 - `frontend/` — React + Vite + TypeScript + Tailwind CSS SPA, Vitest + React Testing Library suite
 - `docs/` — Product SRS, architecture baseline, and phased development plan
-- `deployment/` — Deployment templates (Phase 10)
+- `deployment/` — Unified-origin Docker & Render Blueprint templates (`Dockerfile`, `render.yaml`)
 
 ## Prerequisites
 

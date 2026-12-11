@@ -1,7 +1,7 @@
 import pytest
 
 from app.core.config import get_settings
-from app.database.session import get_active_database_url
+from app.database.session import get_active_database_url, normalize_postgres_url
 from tests.db_guard import validate_test_database_environment
 
 
@@ -73,5 +73,33 @@ def test_session_resolver_never_falls_back_to_database_url(
     monkeypatch.setenv("TEST_DATABASE_URL", "")
     get_settings.cache_clear()
 
-    with pytest.raises(RuntimeError, match="TEST_DATABASE_URL must be set"):
+    with pytest.raises(RuntimeError, match="never falls back to DATABASE_URL"):
         get_active_database_url()
+
+
+def test_session_resolver_rejects_non_test_suffix_in_test_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("APP_ENV", "test")
+    monkeypatch.setenv(
+        "TEST_DATABASE_URL", "postgresql+psycopg://user:pass@localhost:5432/wellnest_dev"
+    )
+    get_settings.cache_clear()
+
+    with pytest.raises(RuntimeError, match="must end with '_test'"):
+        get_active_database_url()
+
+
+def test_normalize_postgres_url_converts_render_schemes() -> None:
+    assert (
+        normalize_postgres_url("postgres://u:p@host:5432/wellnest")
+        == "postgresql+psycopg://u:p@host:5432/wellnest"
+    )
+    assert (
+        normalize_postgres_url("postgresql://u:p@host:5432/wellnest")
+        == "postgresql+psycopg://u:p@host:5432/wellnest"
+    )
+    assert (
+        normalize_postgres_url("postgresql+psycopg://u:p@host:5432/wellnest")
+        == "postgresql+psycopg://u:p@host:5432/wellnest"
+    )

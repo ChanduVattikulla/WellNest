@@ -1,11 +1,37 @@
-from fastapi import FastAPI, status
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.router import api_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.database.session import check_database_health
+
+
+def _mount_static_spa(app: FastAPI, static_dir: str) -> None:
+    """Serve built SPA assets on the same origin when STATIC_DIR is configured."""
+    if not static_dir:
+        return
+    root = Path(static_dir).resolve()
+    index_file = root / "index.html"
+    if not index_file.is_file():
+        return
+
+    assets_dir = root / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="spa-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str) -> FileResponse:
+        if full_path == "api" or full_path.startswith("api/") or full_path == "health":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+        candidate = (root / full_path).resolve()
+        if candidate.is_relative_to(root) and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(index_file)
 
 
 def create_app() -> FastAPI:
@@ -52,6 +78,7 @@ def create_app() -> FastAPI:
         )
 
     app.include_router(api_router, prefix="/api/v1")
+    _mount_static_spa(app, settings.static_dir)
     return app
 
 
