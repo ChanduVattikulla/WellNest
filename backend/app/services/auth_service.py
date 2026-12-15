@@ -109,37 +109,6 @@ def _create_session_tokens(
     db.flush()
     db.add(refresh_record)
     db.commit()
-
-
-def demo_login_user(db: Session, settings: Settings) -> AuthTokens:
-    """Sign into or create a real PostgreSQL demo user account for presentation walkthroughs."""
-    demo_email = "demo@wellnest.app"
-    user = db.scalar(select(User).where(User.email == demo_email))
-    if user is None:
-        user = User(
-            id=uuid.uuid4(),
-            email=demo_email,
-            password_hash=hash_password(uuid.uuid4().hex + "A1"),
-            display_name="Demo Explorer",
-            timezone="UTC",
-            theme_preference="system",
-            is_active=True,
-        )
-        db.add(user)
-        db.flush()
-    elif not user.is_active:
-        user.is_active = True
-        db.flush()
-
-    tokens = _create_session_tokens(db, user=user, settings=settings)
-    db.commit()
-    db.refresh(user)
-    return AuthTokens(
-        user=user,
-        access_token=tokens.access_token,
-        refresh_token=tokens.refresh_token,
-        csrf_token=tokens.csrf_token,
-    )
     db.refresh(user)
 
     access_token = create_access_token(
@@ -235,37 +204,6 @@ def refresh_session(
             session.revoked_at = now
             session.revoked_reason = "token_reuse"
             db.commit()
-
-
-def demo_login_user(db: Session, settings: Settings) -> AuthTokens:
-    """Sign into or create a real PostgreSQL demo user account for presentation walkthroughs."""
-    demo_email = "demo@wellnest.app"
-    user = db.scalar(select(User).where(User.email == demo_email))
-    if user is None:
-        user = User(
-            id=uuid.uuid4(),
-            email=demo_email,
-            password_hash=hash_password(uuid.uuid4().hex + "A1"),
-            display_name="Demo Explorer",
-            timezone="UTC",
-            theme_preference="system",
-            is_active=True,
-        )
-        db.add(user)
-        db.flush()
-    elif not user.is_active:
-        user.is_active = True
-        db.flush()
-
-    tokens = _create_session_tokens(db, user=user, settings=settings)
-    db.commit()
-    db.refresh(user)
-    return AuthTokens(
-        user=user,
-        access_token=tokens.access_token,
-        refresh_token=tokens.refresh_token,
-        csrf_token=tokens.csrf_token,
-    )
         raise TokenReuseDetectedError()
 
     if session.revoked_at is not None or session.expires_at <= now or rt.expires_at <= now:
@@ -293,37 +231,6 @@ def demo_login_user(db: Session, settings: Settings) -> AuthTokens:
     rt.used_at = now
     rt.replaced_by_token_id = new_rt.id
     db.commit()
-
-
-def demo_login_user(db: Session, settings: Settings) -> AuthTokens:
-    """Sign into or create a real PostgreSQL demo user account for presentation walkthroughs."""
-    demo_email = "demo@wellnest.app"
-    user = db.scalar(select(User).where(User.email == demo_email))
-    if user is None:
-        user = User(
-            id=uuid.uuid4(),
-            email=demo_email,
-            password_hash=hash_password(uuid.uuid4().hex + "A1"),
-            display_name="Demo Explorer",
-            timezone="UTC",
-            theme_preference="system",
-            is_active=True,
-        )
-        db.add(user)
-        db.flush()
-    elif not user.is_active:
-        user.is_active = True
-        db.flush()
-
-    tokens = _create_session_tokens(db, user=user, settings=settings)
-    db.commit()
-    db.refresh(user)
-    return AuthTokens(
-        user=user,
-        access_token=tokens.access_token,
-        refresh_token=tokens.refresh_token,
-        csrf_token=tokens.csrf_token,
-    )
     db.refresh(user)
 
     access_token = create_access_token(
@@ -376,37 +283,6 @@ def logout_session(
         db.commit()
 
 
-def demo_login_user(db: Session, settings: Settings) -> AuthTokens:
-    """Sign into or create a real PostgreSQL demo user account for presentation walkthroughs."""
-    demo_email = "demo@wellnest.app"
-    user = db.scalar(select(User).where(User.email == demo_email))
-    if user is None:
-        user = User(
-            id=uuid.uuid4(),
-            email=demo_email,
-            password_hash=hash_password(uuid.uuid4().hex + "A1"),
-            display_name="Demo Explorer",
-            timezone="UTC",
-            theme_preference="system",
-            is_active=True,
-        )
-        db.add(user)
-        db.flush()
-    elif not user.is_active:
-        user.is_active = True
-        db.flush()
-
-    tokens = _create_session_tokens(db, user=user, settings=settings)
-    db.commit()
-    db.refresh(user)
-    return AuthTokens(
-        user=user,
-        access_token=tokens.access_token,
-        refresh_token=tokens.refresh_token,
-        csrf_token=tokens.csrf_token,
-    )
-
-
 def change_password(
     db: Session,
     *,
@@ -428,34 +304,3 @@ def change_password(
         .values(revoked_at=now, revoked_reason="password_change")
     )
     db.commit()
-
-
-def demo_login_user(db: Session, settings: Settings) -> AuthTokens:
-    """Sign into or create a real PostgreSQL demo user account for presentation walkthroughs."""
-    demo_email = "demo@wellnest.app"
-    user = db.scalar(select(User).where(User.email == demo_email))
-    if user is None:
-        user = User(
-            id=uuid.uuid4(),
-            email=demo_email,
-            password_hash=hash_password(uuid.uuid4().hex + "A1"),
-            display_name="Demo Explorer",
-            timezone="UTC",
-            theme_preference="system",
-            is_active=True,
-        )
-        db.add(user)
-        db.flush()
-    elif not user.is_active:
-        user.is_active = True
-        db.flush()
-
-    tokens = _create_session_tokens(db, user=user, settings=settings)
-    db.commit()
-    db.refresh(user)
-    return AuthTokens(
-        user=user,
-        access_token=tokens.access_token,
-        refresh_token=tokens.refresh_token,
-        csrf_token=tokens.csrf_token,
-    )
