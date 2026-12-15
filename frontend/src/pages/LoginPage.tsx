@@ -64,8 +64,8 @@ export function LoginPage() {
     <main className="min-h-screen bg-wn-bg text-wn-text flex items-center justify-center p-4">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center space-y-1">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-wn-accent text-white font-semibold text-lg">
-            W
+          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-wn-accent">
+            <img src="/guru-white.png" alt="" className="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Sign in to WellNest</h1>
           <p className="text-sm text-wn-muted">Track less. Understand more. Build better routines.</p>

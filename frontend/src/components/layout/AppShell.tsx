@@ -73,8 +73,8 @@ export function AppShell({ health, healthError, children }: AppShellProps) {
       >
         <div className="space-y-6">
           <NavLink to="/" className="flex items-center gap-2.5 text-left">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-wn-accent text-white font-semibold">
-              W
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-wn-accent">
+              <img src="/guru-white.png" alt="" className="h-5 w-5" aria-hidden="true" />
             </span>
             <span>
               <span className="block text-base font-semibold tracking-tight text-wn-text">
@@ -175,8 +175,8 @@ export function AppShell({ health, healthError, children }: AppShellProps) {
       {/* Mobile Top Header */}
       <header className="flex md:hidden items-center justify-between border-b border-wn-border bg-wn-surface px-4 py-3">
         <NavLink to="/" onClick={() => setMoreOpen(false)} className="flex items-center gap-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-wn-accent text-sm font-semibold text-white">
-            W
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-wn-accent">
+            <img src="/guru-white.png" alt="" className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="text-base font-semibold tracking-tight text-wn-text">WellNest</span>
         </NavLink>
