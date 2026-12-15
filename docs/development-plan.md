@@ -15,17 +15,17 @@ Each phase concludes with automated test execution, browser verification (deskto
 - Lock product/technical decisions, database schema, ownership invariants, interval exclusion constraints, date-boundary rules, timezone preservation, refresh-token family security, CSRF/CORS/session rules, and test DB safeguards.
 - **Completion criteria:** Approved [`architecture.md`](architecture.md) and [`development-plan.md`](development-plan.md).
 
-### Phase 1 — Project Foundation *(Scaffolded & Guard-Verified; awaiting local PostgreSQL credentials)*
+### Phase 1 — Project Foundation *(Completed & Verified)*
 - Initialize `backend/` (FastAPI, SQLAlchemy 2.x, Alembic, Pytest, Ruff) and `frontend/` (Vite, React, TypeScript, Tailwind CSS, Lucide, Vitest).
 - Configure `.env.example`, PostgreSQL connection (dev + guarded `*_test` DB with `0001_enable_btree_gist` migration), `GET /health`, unified-origin deployment assets (`deployment/Dockerfile`, `deployment/render.yaml`), and initial `README.md`.
-- **Completion criteria:** Both apps start locally, test-DB safety guardrails and baseline tests/linters pass; live PostgreSQL `GET /health` `200 ok` and `alembic upgrade head` pending local DB credentials/provisioning.
+- **Completion criteria:** Both apps start locally, test-DB safety guardrails, live PostgreSQL `GET /health` `200 ok`, `alembic upgrade head`, and baseline tests/linters pass. *(Completed)*
 
 ### Phase 2 — Design System & Application Shell *(Completed & Browser-Verified)*
 - Implement design tokens (light/dark themes, `#171827`, `#6C63FF`, `#A99BFF`, `#F5F4FA`, semantic colors) and reusable UI primitives (`Button`, `Card`, `Input`, `Dialog`, `Badge`, `EmptyState`, `LoadingState`, `ErrorBanner`).
 - Build responsive 6-section shell (`Home`, `Wellness`, `Habits`, `Progress`, `Insights`, `Profile`), compact mobile bottom nav, dashboard skeleton, `GET /api/v1/features`, `ComingSoonModal`, and `Future Roadmap` (`Planned`) section.
 - **Completion criteria:** Shell, responsive navigation, theme switching, and static Coming Soon / Planned previews verified by unit tests and browser review with zero fake data or stub API calls. *(Completed)*
 
-### Phase 3 — Authentication & User Management *(Next — Blocked on PostgreSQL provisioning)*
+### Phase 3 — Authentication & User Management *(Backend Completed & Tested; Frontend Auth UI Next)*
 - Implement `users`, `user_sessions` (with `UNIQUE (id, user_id)`), and `refresh_tokens` (with composite FKs ensuring `user_id`, `parent_token_id`, and `replaced_by_token_id` belong to the same session) models/migrations, Argon2id hashing, `GET /api/v1/auth/csrf`, HttpOnly cookie JWT + refresh-token family rotation + reuse detection, active-session check in `get_current_user`, two-layer CSRF, strict CORS, and `POST /api/v1/auth/change-password` session revocation.
 - Build `/register`, `/login`, protected route guards, Profile settings (display name, IANA timezone, theme, change password), `/privacy`, `/about`, JSON data export (`GET /users/me/export`), and password-confirmed permanent account deletion (`DELETE /users/me`).
 - **Completion criteria:** Full auth, CSRF pre-login init, refresh reuse revocation, DB composite token-family constraints, password-change invalidation, cross-user isolation, export, and hard-deletion tests pass.
