@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     cookie_domain: str = ""
     auth_rate_limit_max_attempts: int = 20
     auth_rate_limit_window_seconds: int = 60
+    allow_demo_login: bool = True
 
     def validate_security_settings(self) -> None:
         """Fail fast if insecure secrets or cookie settings are used in production/staging."""

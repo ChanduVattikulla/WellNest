@@ -28,6 +28,7 @@ from app.schemas.user import UserResponse
 from app.services.auth_service import (
     AuthServiceError,
     change_password,
+    demo_login_user,
     login_user,
     logout_session,
     refresh_session,
@@ -181,3 +182,27 @@ def update_password(
 def get_me(current_user: User = Depends(get_current_user)) -> UserResponse:
     """Return the authenticated user's profile."""
     return UserResponse.model_validate(current_user)
+
+
+@router.post("/demo", response_model=AuthResponse)
+def demo_login(
+    response: Response,
+    db: Session = Depends(get_db),
+    settings: Settings = Depends(get_settings),
+) -> AuthResponse:
+    """One-click demo account login backed by a real PostgreSQL user session."""
+    if not settings.allow_demo_login:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Demo login is disabled.",
+        )
+    tokens = demo_login_user(db, settings)
+    set_auth_cookies(
+        response,
+        access_token=tokens.access_token,
+        refresh_token=tokens.refresh_token,
+        csrf_token=tokens.csrf_token,
+        settings=settings,
+    )
+    response.headers["Cache-Control"] = "no-store"
+    return AuthResponse(user=UserResponse.model_validate(tokens.user))

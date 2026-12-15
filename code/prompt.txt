@@ -1,0 +1,3 @@
+Change the variable and function names to be very short and precise
+Remove all the functions and write the code without functions like a script
+Swap the for loop with while loop
