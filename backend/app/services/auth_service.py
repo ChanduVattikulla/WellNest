@@ -304,3 +304,34 @@ def change_password(
         .values(revoked_at=now, revoked_reason="password_change")
     )
     db.commit()
+
+
+def demo_login_user(db: Session, settings: Settings) -> AuthTokens:
+    """Sign into or create a real PostgreSQL demo user account for walkthroughs."""
+    demo_email = "demo@wellnest.app"
+    user = db.scalar(select(User).where(User.email == demo_email))
+    if user is None:
+        user = User(
+            id=uuid.uuid4(),
+            email=demo_email,
+            password_hash=hash_password(uuid.uuid4().hex + "A1"),
+            display_name="Demo Explorer",
+            timezone="UTC",
+            theme_preference="system",
+            is_active=True,
+        )
+        db.add(user)
+        db.flush()
+    elif not user.is_active:
+        user.is_active = True
+        db.flush()
+
+    tokens = _create_session_tokens(db, user=user, settings=settings)
+    db.commit()
+    db.refresh(user)
+    return AuthTokens(
+        user=user,
+        access_token=tokens.access_token,
+        refresh_token=tokens.refresh_token,
+        csrf_token=tokens.csrf_token,
+    )

@@ -20,7 +20,7 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.dialects.postgresql import ExcludeConstraint, JSONB, UUID
+from sqlalchemy.dialects.postgresql import JSONB, UUID, ExcludeConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database.base import Base
@@ -72,7 +72,7 @@ BEGIN
         ELSE
             IF prev_effective_to IS NULL OR rec.effective_from <> prev_effective_to + 1 THEN
                 RAISE EXCEPTION
-                    'Habit % schedule versions must be contiguous without gaps (prev effective_to %, next effective_from %)',
+                    'Habit % schedule versions must have no gaps (prev %, next %)',
                     target_habit_id, prev_effective_to, rec.effective_from;
             END IF;
         END IF;
@@ -124,9 +124,7 @@ class Habit(Base):
 
     __tablename__ = "habits"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     user_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("users.id", ondelete="CASCADE"),
@@ -152,22 +150,22 @@ class Habit(Base):
         onupdate=func.now(),
     )
 
-    user: Mapped["User"] = relationship("User", passive_deletes=True)
-    schedule_versions: Mapped[list["HabitScheduleVersion"]] = relationship(
+    user: Mapped[User] = relationship("User", passive_deletes=True)
+    schedule_versions: Mapped[list[HabitScheduleVersion]] = relationship(
         back_populates="habit",
         cascade="all, delete-orphan",
         passive_deletes=True,
         order_by="HabitScheduleVersion.effective_from.asc()",
         overlaps="habit",
     )
-    pause_periods: Mapped[list["HabitPausePeriod"]] = relationship(
+    pause_periods: Mapped[list[HabitPausePeriod]] = relationship(
         back_populates="habit",
         cascade="all, delete-orphan",
         passive_deletes=True,
         order_by="HabitPausePeriod.paused_from.asc()",
         overlaps="habit",
     )
-    logs: Mapped[list["HabitLog"]] = relationship(
+    logs: Mapped[list[HabitLog]] = relationship(
         back_populates="habit",
         cascade="all, delete-orphan",
         passive_deletes=True,
@@ -197,9 +195,7 @@ class HabitScheduleVersion(Base):
 
     __tablename__ = "habit_schedule_versions"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     habit_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     effective_from: Mapped[date] = mapped_column(Date, nullable=False)
@@ -233,7 +229,9 @@ class HabitScheduleVersion(Base):
         UniqueConstraint("id", "habit_id", "user_id", name="uq_hsv_id_habit_user"),
         UniqueConstraint("habit_id", "effective_from", name="uq_hsv_habit_effective_from"),
         CheckConstraint(
-            "tracking_type IN ('binary', 'quantity', 'duration', 'frequency', 'avoidance', 'routine')",
+            "tracking_type IN ("
+            "'binary', 'quantity', 'duration', 'frequency', 'avoidance', 'routine'"
+            ")",
             name="tracking_type_valid",
         ),
         CheckConstraint(
@@ -253,7 +251,9 @@ class HabitScheduleVersion(Base):
         ExcludeConstraint(
             (sa.column("habit_id"), "="),
             (
-                sa.text("daterange(effective_from, COALESCE(effective_to, 'infinity'::date), '[]')"),
+                sa.text(
+                    "daterange(effective_from, COALESCE(effective_to, 'infinity'::date), '[]')"
+                ),
                 "&&",
             ),
             name="excl_habit_schedule_versions_no_overlap",
@@ -267,9 +267,7 @@ class HabitPausePeriod(Base):
 
     __tablename__ = "habit_pause_periods"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     habit_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     paused_from: Mapped[date] = mapped_column(Date, nullable=False)
@@ -318,9 +316,7 @@ class HabitLog(Base):
 
     __tablename__ = "habit_logs"
 
-    id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
-    )
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
     habit_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     user_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)
     schedule_version_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), nullable=False)

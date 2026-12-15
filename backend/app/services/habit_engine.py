@@ -249,7 +249,9 @@ def normalize_routine_progress(
     if isinstance(routine_progress, (list, tuple)):
         if all(isinstance(item, bool) for item in routine_progress):
             for idx, (step_id, _, _) in enumerate(steps_meta):
-                result[step_id] = bool(routine_progress[idx]) if idx < len(routine_progress) else False
+                result[step_id] = (
+                    bool(routine_progress[idx]) if idx < len(routine_progress) else False
+                )
             return result
 
         completed_keys = {str(item) for item in routine_progress}
@@ -409,7 +411,7 @@ def _compute_weekly_target_metrics(
     today_local: date,
     eval_end: date,
 ) -> tuple[int, int, float, WeeklyProgressSummary | None]:
-    """Compute weekly_target streak (in ISO weeks), longest streak, completion rate, and current week."""
+    """Compute weekly_target streak (ISO weeks), longest streak, rate, and current week."""
     if eval_end < habit.start_date:
         current_version = get_current_open_schedule_version(versions)
         weekly_summary = None
@@ -459,9 +461,7 @@ def _compute_weekly_target_metrics(
             cursor += timedelta(days=1)
 
         completed_on_active = sum(
-            1
-            for d in active_days
-            if (log := logs_by_date.get(d)) is not None and log.completed
+            1 for d in active_days if (log := logs_by_date.get(d)) is not None and log.completed
         )
 
         is_in_progress_week = eval_end == today_local and week_start == today_monday
@@ -582,7 +582,7 @@ def is_habit_due_on_dashboard(
     logs_by_date: dict[date, HabitLogLike],
     target_date: date,
 ) -> bool:
-    """Evaluate whether a habit belongs on Today's Checklist on target_date using date boundaries."""
+    """Evaluate whether a habit belongs on Today's Checklist on target_date."""
     if target_date < habit.start_date:
         return False
     if habit.end_date is not None and target_date > habit.end_date:
@@ -646,7 +646,9 @@ def _compute_challenge_summary(
         if version is None:
             version = get_current_open_schedule_version(versions)
         paused = is_paused_on(pause_periods, cursor)
-        scheduled = is_day_scheduled(version, cursor) if version.schedule_type != "weekly_target" else True
+        scheduled = (
+            is_day_scheduled(version, cursor) if version.schedule_type != "weekly_target" else True
+        )
         if not paused and scheduled:
             total_scheduled += 1
             if cursor <= eval_end:
@@ -692,7 +694,10 @@ def compute_habit_metrics(
     pause_starts_tomorrow = (
         not is_paused_today
         and habit.status == "paused"
-        and any(p.paused_from == tomorrow and (p.paused_to is None or p.paused_to >= tomorrow) for p in pause_periods)
+        and any(
+            p.paused_from == tomorrow and (p.paused_to is None or p.paused_to >= tomorrow)
+            for p in pause_periods
+        )
     )
     archived_starts_tomorrow = (
         habit.status == "archived"

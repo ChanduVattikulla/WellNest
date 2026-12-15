@@ -179,8 +179,7 @@ class TestDayBasedSchedulesAndStreaks:
         assert not is_day_scheduled(weekdays_version, date(2026, 1, 11))  # Sun
 
         logs = [
-            HabitLogSnapshot(log_date=date(2026, 1, d), completed=True)
-            for d in (5, 6, 7, 8, 9, 12)
+            HabitLogSnapshot(log_date=date(2026, 1, d), completed=True) for d in (5, 6, 7, 8, 9, 12)
         ]
         metrics = compute_habit_metrics(
             habit=habit,
@@ -420,7 +419,9 @@ class TestPauseResumeAndPostLogPause:
         assert compute_pause_start_date(today, has_log_today=False) == today
         assert compute_pause_start_date(today, has_log_today=True) == date(2026, 1, 11)
 
-        habit = HabitSnapshot(direction="paused" if False else "build", status="paused", start_date=date(2026, 1, 8))
+        habit = HabitSnapshot(
+            direction="paused" if False else "build", status="paused", start_date=date(2026, 1, 8)
+        )
         version = ScheduleVersionSnapshot(effective_from=date(2026, 1, 8), schedule_type="daily")
         pauses = [PausePeriodSnapshot(paused_from=date(2026, 1, 11), paused_to=None)]
         logs = [
@@ -497,10 +498,10 @@ class TestWeeklyTargetAndPartialIsoWeekPause:
             weekly_target_count=3,
         )
         # Week 1 (Jan 5..11): 3 completions -> streak = 1
-        # Week 2 (Jan 12..18): fully paused -> frozen (streak = 1, excluded from denominator)
-        # Week 3 (Jan 19..25): paused Fri..Sun (Jan 23..25), 2 completions -> frozen (streak = 1, excluded)
-        # Week 4 (Jan 26..Feb 1): paused Fri..Sun (Jan 30..Feb 1), 3 completions -> credited! (streak = 2)
-        # Week 5 (Feb 2..8): in-progress on Wed Feb 4 with 1 completion -> doesn't break streak (streak = 2)
+        # Week 2 (Jan 12..18): fully paused -> frozen (streak = 1, excluded)
+        # Week 3 (Jan 19..25): paused Fri..Sun, 2 completions -> frozen (streak = 1)
+        # Week 4 (Jan 26..Feb 1): paused Fri..Sun, 3 completions -> credited (streak = 2)
+        # Week 5 (Feb 2..8): in-progress Wed with 1 completion -> keeps streak = 2
         pauses = [
             PausePeriodSnapshot(paused_from=date(2026, 1, 12), paused_to=date(2026, 1, 18)),
             PausePeriodSnapshot(paused_from=date(2026, 1, 23), paused_to=date(2026, 1, 25)),
@@ -600,10 +601,7 @@ class TestArchiveEndedAndTimezoneBounds:
             archived_from=date(2026, 1, 6),
         )
         version = ScheduleVersionSnapshot(effective_from=date(2026, 1, 1), schedule_type="daily")
-        logs = [
-            HabitLogSnapshot(log_date=date(2026, 1, d), completed=True)
-            for d in range(1, 6)
-        ]
+        logs = [HabitLogSnapshot(log_date=date(2026, 1, d), completed=True) for d in range(1, 6)]
 
         # On Jan 5 (today): archived_from is tomorrow (Jan 6), so today stays valid!
         metrics_today = compute_habit_metrics(
@@ -648,10 +646,7 @@ class TestArchiveEndedAndTimezoneBounds:
             end_date=date(2026, 1, 10),
         )
         version = ScheduleVersionSnapshot(effective_from=date(2026, 1, 1), schedule_type="daily")
-        logs = [
-            HabitLogSnapshot(log_date=date(2026, 1, d), completed=True)
-            for d in range(1, 9)
-        ]
+        logs = [HabitLogSnapshot(log_date=date(2026, 1, d), completed=True) for d in range(1, 9)]
         # Today is Jan 20 -> challenge ended on Jan 10
         assert compute_eval_end(habit, date(2026, 1, 20)) == date(2026, 1, 10)
         metrics = compute_habit_metrics(

@@ -184,7 +184,7 @@ class HabitCreateRequest(BaseModel):
         return stripped or None
 
     @model_validator(mode="after")
-    def _validate_habit_create(self) -> "HabitCreateRequest":
+    def _validate_habit_create(self) -> HabitCreateRequest:
         normalized_steps = normalize_routine_steps_input(self.routine_steps)
         target, unit, steps, days, weekly_count = validate_schedule_and_tracking_fields(
             direction=self.direction,
