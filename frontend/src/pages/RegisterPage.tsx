@@ -62,7 +62,7 @@ export function RegisterPage() {
       <div className="w-full max-w-md space-y-5">
         <div className="text-center space-y-1">
           <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-wn-accent">
-            <img src="/guru-white.png" alt="" className="h-6 w-6" aria-hidden="true" />
+            <img src="/guru-white.png" alt="" className="h-9 w-9" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Create your WellNest</h1>
           <p className="text-sm text-wn-muted">Your moods, thoughts, and routines stay private to you.</p>
