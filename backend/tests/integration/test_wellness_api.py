@@ -136,6 +136,9 @@ def client(
         pass
 
     with TestClient(app) as test_client:
+        csrf_res = test_client.get("/api/v1/auth/csrf")
+        if csrf_res.status_code == 200:
+            test_client.headers["X-CSRF-Token"] = csrf_res.json()["csrf_token"]
         yield test_client
 
 
