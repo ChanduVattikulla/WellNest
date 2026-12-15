@@ -296,7 +296,7 @@ export function HomePage() {
                             {h.pause_starts_tomorrow && (
                               <Badge variant="warning">Pause starts tomorrow</Badge>
                             )}
-                            {h.archived_starts_tomorrow && (
+                            {h.archive_starts_tomorrow && (
                               <Badge variant="default">Archived tomorrow</Badge>
                             )}
                           </div>
@@ -426,28 +426,38 @@ export function HomePage() {
                     <Lightbulb className="h-5 w-5 text-wn-accent" aria-hidden="true" />
                     <div>
                       <CardTitle>Weekly Insight Preview</CardTitle>
-                      <CardDescription>
-                        {data.weekly_insight_preview.window_start} to{" "}
-                        {data.weekly_insight_preview.window_end}
-                      </CardDescription>
+                      {data.weekly_insight_preview && (
+                        <CardDescription>
+                          {data.weekly_insight_preview.window_start} to{" "}
+                          {data.weekly_insight_preview.window_end}
+                        </CardDescription>
+                      )}
                     </div>
                   </div>
                   <Sparkles className="h-4 w-4 text-wn-accent" aria-hidden="true" />
                 </CardHeader>
-                <p className="text-sm text-wn-text">{data.weekly_insight_preview.headline}</p>
-                <div className="mt-3 flex items-center justify-between text-xs text-wn-muted">
-                  <span>
-                    Moods: {data.weekly_insight_preview.mood_entries_count} · Habits:{" "}
-                    {data.weekly_insight_preview.habits_completed_count}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/insights")}
-                    className="font-medium text-wn-accent hover:underline"
-                  >
-                    View Insights
-                  </button>
-                </div>
+                {data.weekly_insight_preview ? (
+                  <>
+                    <p className="text-sm text-wn-text">{data.weekly_insight_preview.headline}</p>
+                    <div className="mt-3 flex items-center justify-between text-xs text-wn-muted">
+                      <span>
+                        Moods: {data.weekly_insight_preview.mood_entries_count} · Habits:{" "}
+                        {data.weekly_insight_preview.habits_completed_count}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/insights")}
+                        className="font-medium text-wn-accent hover:underline"
+                      >
+                        View Insights
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="text-sm text-wn-muted">
+                    Log moods and habits to generate your weekly insight preview.
+                  </p>
+                )}
               </Card>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import type { Exercise, MoodEntry } from "./wellness";
-import type { HabitDirection, HabitStatus, RoutineStep, ScheduleType, TrackingType } from "./habits";
+import type { HabitDirection, HabitStatus, RoutineStepItem as RoutineStep, ScheduleType, TrackingType } from "./habits";
 
 export type ProgressRange = "week" | "month";
 
